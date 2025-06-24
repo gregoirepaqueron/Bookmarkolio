@@ -1,0 +1,145 @@
+{
+	"EngineByDefaultChoiceLabel" : {
+		"message" : "Оберіть пошукову систему, що буде використовуватись за замовченням :"
+	},
+
+	"EnginesListChoiceLabel" : {
+		"message" : "Оберіть пошукові системи, якими бажаєте користуватись :"
+	},
+
+	"LastEngineLabel" : {
+		"message" : "Остання використана"
+	},
+
+	"FavEngineLabel" : {
+		"message" : "Ваша улюблена : "
+	},
+
+	"options_save_button" : {
+		"message" : "Зберегти"
+	},
+
+	"faviconLabel" : {
+		"message" : "Відображати іконки закладок ?"
+	},
+
+	"faviconDisplayedLabel" : {
+		"message" : "Так"
+	},
+
+	"faviconNotDisplayedLabel" : {
+		"message" : "Ні"
+	},
+	
+	"ModulesChoiceLabel" : {
+		"message" : "Оберіть модулі, які будуть використані :"
+	},
+    
+    "bmBarTitle" : {
+        "message" : "Панель закладок"
+    },
+    
+    "obmTitle" : {
+        "message" : "Інші закладки"
+    },
+    
+    "mvsTitle" : {
+        "message" : "Найбільш відвідувані сайти"
+    },
+    
+    "mvsNoLinks" : {
+        "message" : "Історія відвідувань порожня..."
+    },
+    
+	"tabLabel" : {
+		"message" : "Де відкривати посилання ?"
+	},
+	
+	"currentTabLabel" : {
+		"message" : "Поточна вкладка"
+	},
+	
+	"newTabLabel" : {
+		"message" : "Нова вкладка"
+	},
+
+	"mvsDisplayStyleLabel" : {
+		"message" : "Як відображати найбільш відвідувані сайти ?"
+	},
+	
+	"whiteBarLabel" : {
+		"message" : "Біла горизонтальна панель"
+	},
+	
+	"dropDownListLabel" : {
+		"message" : "Випадаючий список"
+	},
+	
+	"options_w_search" : {
+        "message" : "Пошук"
+    },
+    
+    "showBookmarksModule" : {
+        "message" : "Закладки"
+    },
+    
+    "showApplicationsModule" : {
+        "message" : "Додатки"
+    },
+    
+    "showHideRCTModule" : {
+        "message" : "Нещодавно закриті"
+    },
+    
+    "showHideMVSModule" : {
+        "message" : "Найбільш відвідувані"
+    },
+    
+    "chrome_w_bookmarks" : {
+        "message" : "Закладки"
+    },
+
+    "chrome_w_extensions" : {
+        "message" : "Розширення"
+    },
+
+    "chrome_w_history" : {
+        "message" : "Історія"
+    },
+    
+    "chrome_w_downloads" : {
+        "message" : "Завантаження"
+    },
+
+    "chrome_w_options" : {
+        "message" : "Опції"
+    },
+
+    "chrome_w_help" : {
+        "message" : "Допомога"
+    },
+            
+    "options_background_image_title" : {
+        "message" : "Обрати зображення для тла :"
+    },
+    
+    "options_background_image_input_placeholder" : {
+        "message" : "URL зображення"
+    },
+            
+    "options_background_image_checkbox" : {
+        "message" : "Використовувати це зображення як паттерн"
+    },
+    
+    "options_background_image_info" : {
+        "message" : "Залиште поле порожнім, щоб використовувати зображення за замовчуванням. Використання локальних файлів заборонено в Chrome для забезпечення безпеки та конфіденційності."
+    },
+    
+    "search_suggestions_no_result" : {
+        "message" : "Нічого не знайдено !"
+    },
+
+    "options_search_bookmarks_title" : {
+        "message": "Увімкнути пошук закладок через рядок пошуку ?"
+    }
+}

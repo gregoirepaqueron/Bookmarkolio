@@ -1,0 +1,145 @@
+{
+	"EngineByDefaultChoiceLabel" : {
+		"message" : "Wählen Sie ihre Standard_Suchmaschine :"
+	},
+
+	"EnginesListChoiceLabel" : {
+		"message" : "Wählen Sie welche Suchmaschinen Sie benutzen möchten :"
+	},
+
+	"LastEngineLabel" : {
+		"message" : "Die zuletzt benutzte"
+	},
+
+	"FavEngineLabel" : {
+		"message" : "Ihre lieblings Suchmaschine : "
+	},
+
+	"options_save_button" : {
+		"message" : "Speichern"
+	},
+
+	"faviconLabel" : {
+		"message" : "Möchten Sie die Favicons von ihren Lesezeichen anzeigen ?"
+	},
+
+	"faviconDisplayedLabel" : {
+		"message" : "Ja"
+	},
+
+	"faviconNotDisplayedLabel" : {
+		"message" : "Nein"
+	},
+	
+	"ModulesChoiceLabel" : {
+		"message" : "Wählen Sie welche Bestandteile Sie benutzen möchten :"
+	},
+    
+    "bmBarTitle" : {
+        "message" : "Lesezeichenleiste"
+    },
+    
+    "obmTitle" : {
+        "message" : "Weitere Lesezeichen"
+    },
+        
+    "mvsTitle" : {
+        "message" : "Meistbesuchte Seiten"
+    },
+    
+    "mvsNoLinks" : {
+        "message" : "Der Verlauf ist leer..."
+    },
+    
+    "tabLabel" : {
+		"message" : "Wo möchten Sie ihre Links öffnen ?"
+	},
+	
+	"currentTabLabel" : {
+		"message" : "Im aktuellen Tab"
+	},
+	
+	"newTabLabel" : {
+		"message" : "In einem neuen Tab"
+	},
+    
+    "mvsDisplayStyleLabel" : {
+		"message" : "Wie möchten Sie ihre meistbesuchte Seiten anzeigen ?"
+	},
+	
+	"whiteBarLabel" : {
+		"message" : "In einer weißen Tafel"
+	},
+	
+	"dropDownListLabel" : {
+		"message" : "In einer Auswahlliste"
+	},
+    
+    "options_w_search" : {
+        "message" : "Suche"
+    },
+    
+    "showBookmarksModule" : {
+        "message" : "Lesezeichen"
+    },
+    
+    "showApplicationsModule" : {
+        "message" : "Applications"
+    },
+    
+    "showHideRCTModule" : {
+        "message" : "Kürzlich geschlossen"
+    },
+    
+    "showHideMVSModule" : {
+        "message" : "Meistbesucht"
+    },
+    
+    "chrome_w_bookmarks" : {
+        "message" : "Lesezeichen"
+    },
+
+    "chrome_w_extensions" : {
+        "message" : "Erweiterungen"
+    },
+
+    "chrome_w_history" : {
+        "message" : "Verlauf"
+    },
+    
+    "chrome_w_downloads" : {
+        "message" : "Downloads"
+    },
+
+    "chrome_w_options" : {
+        "message" : "Einstellungen"
+    },
+
+    "chrome_w_help" : {
+        "message" : "Hilfe"
+    },
+            
+    "options_background_image_title" : {
+        "message" : "Wählen Sie ein Hintergrundbild aus :"
+    },
+    
+    "options_background_image_input_placeholder" : {
+        "message" : "Bild URL"
+    },
+            
+    "options_background_image_checkbox" : {
+        "message" : "Bild als Muster benutzen"
+    },
+    
+    "options_background_image_info" : {
+        "message" : "Das Feld frei lassen um das Standardbild zu benutzen. Gebrauch von lokalen Datein wird bei Chrome verboten, wegen sicherheits Gründen und den Schutz des Privatlebens."
+    },
+    
+    "search_suggestions_no_result" : {
+        "message" : "Kein Ergebnis !"
+    },
+
+    "options_search_bookmarks_title" : {
+        "message": "Lesezeichensuche in der Suchleiste aktivieren ?"
+    }
+}
