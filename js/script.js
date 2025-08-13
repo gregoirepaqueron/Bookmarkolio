@@ -121,24 +121,12 @@ var BookmarksModule = {
             $(this).css("top", $(this).parents(".cont").children("ul").position().top + 16)
         })
     },
-    getFavicon: function (a) {
-        if (!a) {
-            return '<img class="favicon" src="img/blue_folder.png" />';
-        }
-        let host = getMainDomain(a);
-        let s2Url = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=16`;
-        return `<img class="favicon" src="${s2Url}" />`;
+    getFavicon: function (url) {
+        const favIconUrl = `chrome-extension://${chrome.runtime.id}/_favicon/?pageUrl=${encodeURIComponent(url)}&size=32`;
+
+        return `<img class="favicon" src="${favIconUrl}" />`;
     }
 };
-
-function getMainDomain(url) {
-    const host = new URL(url).host;
-    const parts = host.split('.');
-    if (parts.length >= 2) {
-        return parts.slice(-2).join('.');
-    }
-    return host;
-}
 
 $(document).ready(function () {
     BookmarksModule.construct($("#bookmarks-module"));
