@@ -1,126 +1,321 @@
-function site_name(a) {
-    return -1 !== a.indexOf("http://") && (a = a.substring(7, a.length)), -1 !== a.indexOf("https://") && (a = a.substring(8, a.length)), -1 !== a.indexOf("/") && (a = a.substring(0, a.indexOf("/"))), -1 !== a.indexOf("www.") && (a = a.substring(4, a.length)), a = a.substring(0, a.lastIndexOf(".")), a = a.substring(0, 1).toUpperCase() + a.substring(1, a.length), P = a.indexOf("."), a = a.substring(0, P) + " " + a.substring(P + 1, P + 2).toUpperCase() + a.substring(P + 2, a.length)
-}
+function formatTitle(title, maxLength) {
+    if (title === undefined) return '';
 
-function formatTitle(a, b) {
-    return void 0 === a ? "" : (a.length > b && (a = a.substring(0, b - 1) + "..."), " " === a.charAt(0) && (a = a.substring(1)), a)
+    if (title.length > maxLength) {
+        title = title.substring(0, maxLength - 1) + '...';
+    }
+    if (title.charAt(0) === ' ') {
+        title = title.substring(1);
+    }
+    return title;
 }
 
 var BookmarksModule = {
     $elem: null,
     _groupBackID: 0,
-    _mouseDownOnBookmark: !1,
-    _mouseMoveOnDocument: !1,
-    construct: function (a) {
-        this.$elem = a;
+    _mouseDownOnBookmark: false,
+    _mouseMoveOnDocument: false,
+
+    construct: function ($element) {
+        this.$elem = $element;
         this._build();
     },
+
     _build: function () {
-        var a = this;
-        chrome.bookmarks.getTree(function (b) {
-            var c = b[0].children[0].children,
-                d = b[0].children[1].children,
-                e = !1,
-                f = 0,
-                g = 0,
-                h = 30;
-            for (f = 0; f < c.length; f++)
-                if (void 0 === c[f].url)
-                    for (a.$elem.append('<div class="cont" id="' + f + '"><div class="group-header"><div class="group_title">' + formatTitle(c[f].title, 23) + '</div></div><ul><div class="indicator"></div></ul></div>'), g = 0; g < c[f].children.length; g++) a._addBookmarkInContainer(c[f].children[g], "#" + f, "old");
-                else e || (a._createLinksAloneContainer(), e = !0), a._addBookmarkInContainer(c[f], "#LinksAlone", "old");
-            for (d.length > 0 && a._createOtherBookmarksContainer(), f = 0; f < d.length; f++) a._addBookmarkInContainer(d[f], "#OtherBookmarks", "old");
-            $("[data-link-type=folder]").unbind("click"), $("[data-link-type=folder]").click(function () {
-                if (1 === event.which) {
-                    var b = $(this).attr("class");
-                    a.updateContainerContent($(this).parent().parent().parent(), b, "leftToRight")
-                }
-            });
-            for (var i = Math.floor(screen.width / 202); i > 0; i--) {
-                var j = (screen.width - 202 * i) / (i - 1);
-                if (j > 30) break;
-                if (j > 20) {
-                    h = j;
-                    break
+        var self = this;
+
+        chrome.bookmarks.getTree(function (bookmarkTree) {
+            var toolbarFolders = bookmarkTree[0].children[0].children;
+            var otherFolders = bookmarkTree[0].children[1].children;
+
+            var linksAloneCreated = false;
+            var gutterSize = 30;
+
+            // Toolbar bookmarks and folders
+            for (var folderIndex = 0; folderIndex < toolbarFolders.length; folderIndex++) {
+                var toolbarNode = toolbarFolders[folderIndex];
+
+                if (toolbarNode.url === undefined) {
+                    // It's a folder
+                    self.$elem.append(
+                        '<div class="cont" id="' +
+                        folderIndex +
+                        '"><div class="group-header"><div class="group_title">' +
+                        formatTitle(toolbarNode.title, 23) +
+                        '</div></div><ul><div class="indicator"></div></ul></div>'
+                    );
+
+                    for (
+                        var childIndex = 0;
+                        childIndex < toolbarNode.children.length;
+                        childIndex++
+                    ) {
+                        self._addBookmarkInContainer(
+                            toolbarNode.children[childIndex],
+                            '#' + folderIndex,
+                            'old'
+                        );
+                    }
+                } else {
+                    // It's a direct link in the toolbar
+                    if (!linksAloneCreated) {
+                        self._createLinksAloneContainer();
+                        linksAloneCreated = true;
+                    }
+                    self._addBookmarkInContainer(toolbarNode, '#LinksAlone', 'old');
                 }
             }
-            a.applyMasonry(h), a.$elem.on("mouseenter", ".cont li", function () {
-                a._mouseDownOnBookmark || a._mouseMoveOnDocument || $(this).parents("ul").children(".indicator").stop().animate({
-                    top: $(this).position().top
-                }, 200)
-            });
-        })
-    },
-    updateContainerContent: function (a, b, c) {
-        var d = this,
-            e = !0,
-            f = $(a).height(),
-            g = $("ul:first", a).height(),
-            h = $("ul:first .indicator", a).css("top");
-        $(a).append('<ul class="new"><div class="indicator" style="top: ' + h + '; "></div></ul>'), chrome.bookmarks.getChildren(b + "", function (h) {
-            var i = -200,
-                j = 0,
-                k = 600,
-                l = "easeInOutCubic";
-            for (j = 0; j < h.length; j++) d._addBookmarkInContainer(h[j], a, "new");
-            $("ul.new", a).css("position", "absolute"), "leftToRight" === c ? $("ul.new", a).css("left", 200) : "rightToLeft" === c && ($("ul.new", a).css("left", -200), i = 200), $("ul.new", a).css("top", 30).animate({
-                left: 0
-            }, k, l), $("ul:first", a).animate({
-                left: i
-            }, k, l, function () {
-                e = !1, $("ul:first", a).remove(), $(".group_back", a).remove(), chrome.bookmarks.get(b + "", function (b) {
-                    $(".group_title", a).html(formatTitle(b[0].title, 23)), "1" !== b[0].parentId && "2" !== b[0].id && ($(a).append('<button class="group_back ' + d._groupBackID + '"><span class="hover"></span></button>'), $(".group_back." + d._groupBackID).click(function () {
-                        e || 1 !== event.which || (d.updateContainerContent(a, b[0].parentId, "rightToLeft"), e = !0)
-                    }), d._groupBackID++, $(".group_back", a).hover(function () {
-                        $("span.hover", this).stop().fadeTo(200, 1)
-                    }, function () {
-                        $("span.hover", this).stop().fadeTo(200, 0)
-                    }))
-                })
-            });
-            var m = $(a).offset().left,
-                n = $(a).offset().top,
-                o = $(a).attr("id"),
-                p = $("ul.new", a).height(),
-                q = f - (g - p),
-                r = f - q;
-            $(a).animate({
-                height: q
-            }, k, l), $(".cont").each(function () {
-                m === $(this).offset().left && n < $(this).offset().top && o !== $(this).attr("id") && $(this).animate({
-                    top: parseInt($(this).css("top").substring(0, $(this).css("top").length - 2)) - r
-                }, k, l)
-            }), $("ul.new", a).removeClass("new"), $("[data-link-type=folder]").unbind("click"), $("[data-link-type=folder]").click(function () {
-                if (1 === event.which) {
-                    var a = $(this).attr("class");
-                    d.updateContainerContent($(this).parent().parent().parent(), a, "leftToRight")
+
+            // Other bookmarks
+            if (otherFolders.length > 0) {
+                self._createOtherBookmarksContainer();
+            }
+            for (var otherIndex = 0; otherIndex < otherFolders.length; otherIndex++) {
+                self._addBookmarkInContainer(
+                    otherFolders[otherIndex],
+                    '#OtherBookmarks',
+                    'old'
+                );
+            }
+
+            // Folder click handling
+            $('[data-link-type=folder]')
+                .unbind('click')
+                .click(function (event) {
+                    if (event.which === 1) {
+                        var folderId = $(this).attr('class');
+                        self.updateContainerContent(
+                            $(this).closest('.cont'),
+                            folderId,
+                            'leftToRight'
+                        );
+                    }
+                });
+
+            // Calculate gutter between containers
+            for (var columns = Math.floor(screen.width / 202); columns > 0; columns--) {
+                var spaceBetween = (screen.width - 202 * columns) / (columns - 1);
+                if (spaceBetween > 30) break;
+                if (spaceBetween > 20) {
+                    gutterSize = spaceBetween;
+                    break;
                 }
-            })
-        })
+            }
+
+            // Apply layout with Masonry
+            self.applyMasonry(gutterSize);
+
+            // Hover indicator
+            self.$elem.on('mouseenter', '.cont li', function () {
+                if (!self._mouseDownOnBookmark && !self._mouseMoveOnDocument) {
+                    $(this)
+                        .parents('ul')
+                        .children('.indicator')
+                        .stop()
+                        .animate({ top: $(this).position().top }, 200);
+                }
+            });
+        });
     },
-    _addBookmarkInContainer: function (a, b, c) {
-        var d = "";
-        if (void 0 !== a.url) {
-            var e = "";
-            e = a.title.length < 1 ? formatTitle(site_name(a.url), 27) : formatTitle(a.title, 27), d = '<li data-bookmark-id="' + a.id + '" data-bookmark-index="' + a.index + '"><a href="' + a.url + '" target="' + localStorage.target + '" data-link-type="link">' + this.getFavicon(a.url) + e + "</a></li>"
-        } else d = '<li><a class="' + a.id + '" data-link-type="folder">' + this.getFavicon(a.url) + "<b>" + formatTitle(a.title, 20) + '</b></a><div class="bm-arrow-r"></div></li>';
-        "old" === c ? $("ul", b).append(d) : "new" === c && $("ul.new", b).append(d)
+
+    updateContainerContent: function (container, folderId, direction) {
+        var self = this;
+        var locked = true;
+
+        var originalHeight = $(container).height();
+        var oldListHeight = $('ul:first', container).height();
+        var indicatorTop = $('ul:first .indicator', container).css('top');
+
+        // Create new list
+        $(container).append(
+            '<ul class="new"><div class="indicator" style="top: ' +
+            indicatorTop +
+            ';"></div></ul>'
+        );
+
+        chrome.bookmarks.getChildren(folderId + '', function (children) {
+            var oldListOffset = -200;
+            var animationDuration = 600;
+            var easingType = 'easeInOutCubic';
+
+            // Add child bookmarks/folders
+            for (var i = 0; i < children.length; i++) {
+                self._addBookmarkInContainer(children[i], container, 'new');
+            }
+
+            $('ul.new', container).css('position', 'absolute');
+
+            if (direction === 'leftToRight') {
+                $('ul.new', container).css('left', 200);
+            } else if (direction === 'rightToLeft') {
+                $('ul.new', container).css('left', -200);
+                oldListOffset = 200;
+            }
+
+            $('ul.new', container)
+                .css('top', 30)
+                .animate({ left: 0 }, animationDuration, easingType);
+
+            $('ul:first', container).animate(
+                { left: oldListOffset },
+                animationDuration,
+                easingType,
+                function () {
+                    locked = false;
+                    $('ul:first', container).remove();
+                    $('.group_back', container).remove();
+
+                    chrome.bookmarks.get(folderId + '', function (folderInfo) {
+                        $('.group_title', container).html(
+                            formatTitle(folderInfo[0].title, 23)
+                        );
+
+                        if (folderInfo[0].parentId !== '1' && folderInfo[0].id !== '2') {
+                            // Add back button
+                            $(container).append(
+                                '<button class="group_back ' +
+                                self._groupBackID +
+                                '"><span class="hover"></span></button>'
+                            );
+
+                            $('.group_back.' + self._groupBackID).click(function (event) {
+                                if (!locked && event.which === 1) {
+                                    self.updateContainerContent(
+                                        container,
+                                        folderInfo[0].parentId,
+                                        'rightToLeft'
+                                    );
+                                    locked = true;
+                                }
+                            });
+
+                            self._groupBackID++;
+
+                            $('.group_back', container).hover(
+                                function () {
+                                    $('span.hover', this).stop().fadeTo(200, 1);
+                                },
+                                function () {
+                                    $('span.hover', this).stop().fadeTo(200, 0);
+                                }
+                            );
+                        }
+                    });
+                }
+            );
+
+            // Adjust container heights
+            var containerLeft = $(container).offset().left;
+            var containerTop = $(container).offset().top;
+            var containerId = $(container).attr('id');
+            var newListHeight = $('ul.new', container).height();
+            var newHeight = originalHeight - (oldListHeight - newListHeight);
+            var heightDiff = originalHeight - newHeight;
+
+            $(container).animate({ height: newHeight }, animationDuration, easingType);
+
+            $('.cont').each(function () {
+                if (
+                    containerLeft === $(this).offset().left &&
+                    containerTop < $(this).offset().top &&
+                    containerId !== $(this).attr('id')
+                ) {
+                    $(this).animate(
+                        {
+                            top: parseInt($(this).css('top'), 10) - heightDiff
+                        },
+                        animationDuration,
+                        easingType
+                    );
+                }
+            });
+
+            $('ul.new', container).removeClass('new');
+
+            // Re-bind folder clicks
+            $('[data-link-type=folder]')
+                .unbind('click')
+                .click(function (event) {
+                    if (event.which === 1) {
+                        var folderId = $(this).attr('class');
+                        self.updateContainerContent(
+                            $(this).closest('.cont'),
+                            folderId,
+                            'leftToRight'
+                        );
+                    }
+                });
+        });
     },
+
+    _addBookmarkInContainer: function (bookmarkNode, container, type) {
+        var html = '';
+
+        if (bookmarkNode.url !== undefined) {
+            // It's a link
+            var title = formatTitle(bookmarkNode.title, 27);
+            html =
+                '<li data-bookmark-id="' +
+                bookmarkNode.id +
+                '" data-bookmark-index="' +
+                bookmarkNode.index +
+                '"><a href="' +
+                bookmarkNode.url +
+                '" target="' +
+                localStorage.target +
+                '" data-link-type="link">' +
+                this.getFavicon(bookmarkNode.url) +
+                title +
+                '</a></li>';
+        } else {
+            // It's a folder
+            html =
+                '<li><a class="' +
+                bookmarkNode.id +
+                '" data-link-type="folder">' +
+                this.getFavicon(bookmarkNode.url) +
+                '<b>' +
+                formatTitle(bookmarkNode.title, 21) +
+                '</b></a><div class="bm-arrow-r"></div></li>';
+        }
+
+        if (type === 'old') {
+            $('ul', container).append(html);
+        } else if (type === 'new') {
+            $('ul.new', container).append(html);
+        }
+    },
+
     _createLinksAloneContainer: function () {
-        this.$elem.append('<div class="cont" id="LinksAlone"><div class="group-header"><div class="group_title">Barre de favoris</div></div><ul><div class="indicator"></div></ul></div>')
+        this.$elem.append(
+            '<div class="cont" id="LinksAlone"><div class="group-header"><div class="group_title">Barre de favoris</div></div><ul><div class="indicator"></div></ul></div>'
+        );
     },
+
     _createOtherBookmarksContainer: function () {
-        this.$elem.append('<div class="cont" id="OtherBookmarks"><div class="group-header"><div class="group_title">Autres favoris</div></div><ul><div class="indicator"></div></ul></div>')
+        this.$elem.append(
+            '<div class="cont" id="OtherBookmarks"><div class="group-header"><div class="group_title">Autres favoris</div></div><ul><div class="indicator"></div></ul></div>'
+        );
     },
-    applyMasonry: function (a) {
+
+    applyMasonry: function (gutterSize) {
         this.$elem.masonry({
-            itemSelector: ".cont",
-            isFitWidth: !0,
-            isAnimated: !0,
-            gutter: a
-        }), this.$elem.masonry("bindResize"), $(".indicator", this.$elem).each(function () {
-            $(this).css("top", $(this).parents(".cont").children("ul").position().top + 16)
-        })
+            itemSelector: '.cont',
+            isFitWidth: true,
+            isAnimated: true,
+            gutter: gutterSize
+        });
+
+        this.$elem.masonry('bindResize');
+
+        $('.indicator', this.$elem).each(function () {
+            $(this).css(
+                'top',
+                $(this).parents('.cont').children('ul').position().top + 16
+            );
+        });
     },
+
     getFavicon: function (url) {
         const favIconUrl = `chrome-extension://${chrome.runtime.id}/_favicon/?pageUrl=${encodeURIComponent(url)}&size=32`;
 
@@ -129,5 +324,5 @@ var BookmarksModule = {
 };
 
 $(document).ready(function () {
-    BookmarksModule.construct($("#bookmarks-module"));
+    BookmarksModule.construct($('#bookmarks-module'));
 });
