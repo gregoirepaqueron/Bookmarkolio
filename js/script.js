@@ -288,13 +288,13 @@ var BookmarksModule = {
 
     _createLinksAloneContainer: function () {
         this.$elem.append(
-            '<div class="cont" id="LinksAlone"><div class="group-header"><div class="group_title">Barre de favoris</div></div><ul><div class="indicator"></div></ul></div>'
+            '<div class="cont" id="LinksAlone"><div class="group-header"><div class="group_title">Bookmarks</div></div><ul><div class="indicator"></div></ul></div>'
         );
     },
 
     _createOtherBookmarksContainer: function () {
         this.$elem.append(
-            '<div class="cont" id="OtherBookmarks"><div class="group-header"><div class="group_title">Autres favoris</div></div><ul><div class="indicator"></div></ul></div>'
+            '<div class="cont" id="OtherBookmarks"><div class="group-header"><div class="group_title">Other bookmarks</div></div><ul><div class="indicator"></div></ul></div>'
         );
     },
 
