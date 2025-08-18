@@ -41,7 +41,7 @@ var BookmarksModule = {
                         '<div class="cont" id="' +
                         folderIndex +
                         '"><div class="group-header"><div class="group_title">' +
-                        formatTitle(toolbarNode.title, 23) +
+                        formatTitle(toolbarNode.title, 24) +
                         '</div></div><ul><div class="indicator"></div></ul></div>'
                     );
 
@@ -83,7 +83,7 @@ var BookmarksModule = {
                 .unbind('click')
                 .click(function (event) {
                     if (event.which === 1) {
-                        var folderId = $(this).attr('class');
+                        var folderId = $(this).data('folder-id');
                         self.updateContainerContent(
                             $(this).closest('.cont'),
                             folderId,
@@ -134,9 +134,9 @@ var BookmarksModule = {
         );
 
         chrome.bookmarks.getChildren(folderId + '', function (children) {
-            var oldListOffset = -200;
-            var animationDuration = 600;
-            var easingType = 'easeInOutCubic';
+            var oldListOffset = -300;
+            var animationDuration = 500;
+            var easingType = 'swing';
 
             // Add child bookmarks/folders
             for (var i = 0; i < children.length; i++) {
@@ -146,10 +146,10 @@ var BookmarksModule = {
             $('ul.new', container).css('position', 'absolute');
 
             if (direction === 'leftToRight') {
-                $('ul.new', container).css('left', 200);
+                $('ul.new', container).css('left', 300);
             } else if (direction === 'rightToLeft') {
-                $('ul.new', container).css('left', -200);
-                oldListOffset = 200;
+                $('ul.new', container).css('left', -300);
+                oldListOffset = 300;
             }
 
             $('ul.new', container)
@@ -167,7 +167,7 @@ var BookmarksModule = {
 
                     chrome.bookmarks.get(folderId + '', function (folderInfo) {
                         $('.group_title', container).html(
-                            formatTitle(folderInfo[0].title, 23)
+                            formatTitle(folderInfo[0].title, 27)
                         );
 
                         if (folderInfo[0].parentId !== '1' && folderInfo[0].id !== '2') {
@@ -237,7 +237,7 @@ var BookmarksModule = {
                 .unbind('click')
                 .click(function (event) {
                     if (event.which === 1) {
-                        var folderId = $(this).attr('class');
+                        var folderId = $(this).data('folder-id');
                         self.updateContainerContent(
                             $(this).closest('.cont'),
                             folderId,
@@ -253,7 +253,7 @@ var BookmarksModule = {
 
         if (bookmarkNode.url !== undefined) {
             // It's a link
-            var title = formatTitle(bookmarkNode.title, 27);
+            var title = formatTitle(bookmarkNode.title, 33);
             html =
                 '<li data-bookmark-id="' +
                 bookmarkNode.id +
@@ -270,12 +270,12 @@ var BookmarksModule = {
         } else {
             // It's a folder
             html =
-                '<li><a class="' +
+                '<li><a data-folder-id="' +
                 bookmarkNode.id +
                 '" data-link-type="folder">' +
-                this.getFavicon(bookmarkNode.url) +
+                '<img class="favicon" src="img/blue_folder.png" />' +
                 '<b>' +
-                formatTitle(bookmarkNode.title, 21) +
+                formatTitle(bookmarkNode.title, 27) +
                 '</b></a><div class="bm-arrow-r"></div></li>';
         }
 
@@ -302,7 +302,6 @@ var BookmarksModule = {
         this.$elem.masonry({
             itemSelector: '.cont',
             isFitWidth: true,
-            isAnimated: true,
             gutter: gutterSize
         });
 
