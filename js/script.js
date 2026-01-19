@@ -10,49 +10,44 @@ function formatTitle(title, maxLength) {
     return title;
 }
 
-var BookmarksModule = {
+const BookmarksModule = {
     $elem: null,
     _groupBackID: 0,
-    _mouseDownOnBookmark: false,
-    _mouseMoveOnDocument: false,
 
-    construct: function ($element) {
+    construct($element) {
         this.$elem = $element;
         this._build();
     },
 
-    _build: function () {
-        var self = this;
+    _build() {
+        const self = this;
 
-        chrome.bookmarks.getTree(function (bookmarkTree) {
-            var toolbarFolders = bookmarkTree[0].children[0].children;
-            var otherFolders = bookmarkTree[0].children[1].children;
+        chrome.bookmarks.getTree((bookmarkTree) => {
+            const toolbarFolders = bookmarkTree[0].children[0].children;
+            const otherFolders = bookmarkTree[0].children[1].children;
 
-            var linksAloneCreated = false;
-            var gutterSize = 30;
+            let linksAloneCreated = false;
+            let gutterSize = 30;
 
             // Toolbar bookmarks and folders
-            for (var folderIndex = 0; folderIndex < toolbarFolders.length; folderIndex++) {
-                var toolbarNode = toolbarFolders[folderIndex];
+            for (let folderIndex = 0; folderIndex < toolbarFolders.length; folderIndex++) {
+                const toolbarNode = toolbarFolders[folderIndex];
 
                 if (toolbarNode.url === undefined) {
                     // It's a folder
                     self.$elem.append(
-                        '<div class="cont" id="' +
-                        folderIndex +
-                        '"><div class="group-header"><div class="group_title">' +
-                        formatTitle(toolbarNode.title, 24) +
-                        '</div></div><ul><div class="indicator"></div></ul></div>'
+                        `<div class="cont" id="${folderIndex}">
+                            <div class="group-header">
+                                <div class="group_title">${formatTitle(toolbarNode.title, 24)}</div>
+                            </div>
+                            <ul><div class="indicator"></div></ul>
+                        </div>`
                     );
 
-                    for (
-                        var childIndex = 0;
-                        childIndex < toolbarNode.children.length;
-                        childIndex++
-                    ) {
+                    for (let childIndex = 0; childIndex < toolbarNode.children.length; childIndex++) {
                         self._addBookmarkInContainer(
                             toolbarNode.children[childIndex],
-                            '#' + folderIndex,
+                            `#${folderIndex}`,
                             'old'
                         );
                     }
@@ -70,7 +65,7 @@ var BookmarksModule = {
             if (otherFolders.length > 0) {
                 self._createOtherBookmarksContainer();
             }
-            for (var otherIndex = 0; otherIndex < otherFolders.length; otherIndex++) {
+            for (let otherIndex = 0; otherIndex < otherFolders.length; otherIndex++) {
                 self._addBookmarkInContainer(
                     otherFolders[otherIndex],
                     '#OtherBookmarks',
@@ -83,7 +78,7 @@ var BookmarksModule = {
                 .unbind('click')
                 .click(function (event) {
                     if (event.which === 1) {
-                        var folderId = $(this).data('folder-id');
+                        const folderId = $(this).data('folder-id');
                         self.updateContainerContent(
                             $(this).closest('.cont'),
                             folderId,
@@ -93,8 +88,8 @@ var BookmarksModule = {
                 });
 
             // Calculate gutter between containers
-            for (var columns = Math.floor(screen.width / 202); columns > 0; columns--) {
-                var spaceBetween = (screen.width - 202 * columns) / (columns - 1);
+            for (let columns = Math.floor(screen.width / 202); columns > 0; columns--) {
+                const spaceBetween = (screen.width - 202 * columns) / (columns - 1);
                 if (spaceBetween > 30) break;
                 if (spaceBetween > 20) {
                     gutterSize = spaceBetween;
@@ -107,39 +102,35 @@ var BookmarksModule = {
 
             // Hover indicator
             self.$elem.on('mouseenter', '.cont li', function () {
-                if (!self._mouseDownOnBookmark && !self._mouseMoveOnDocument) {
-                    $(this)
-                        .parents('ul')
-                        .children('.indicator')
-                        .stop()
-                        .animate({ top: $(this).position().top }, 200);
-                }
+                $(this)
+                    .parents('ul')
+                    .children('.indicator')
+                    .stop()
+                    .animate({ top: $(this).position().top }, 200);
             });
         });
     },
 
-    updateContainerContent: function (container, folderId, direction) {
-        var self = this;
-        var locked = true;
+    updateContainerContent(container, folderId, direction) {
+        const self = this;
+        let locked = true;
 
-        var originalHeight = $(container).height();
-        var oldListHeight = $('ul:first', container).height();
-        var indicatorTop = $('ul:first .indicator', container).css('top');
+        const originalHeight = $(container).height();
+        const oldListHeight = $('ul:first', container).height();
+        const indicatorTop = $('ul:first .indicator', container).css('top');
 
         // Create new list
         $(container).append(
-            '<ul class="new"><div class="indicator" style="top: ' +
-            indicatorTop +
-            ';"></div></ul>'
+            `<ul class="new"><div class="indicator" style="top: ${indicatorTop};"></div></ul>`
         );
 
-        chrome.bookmarks.getChildren(folderId + '', function (children) {
-            var oldListOffset = -300;
-            var animationDuration = 500;
-            var easingType = 'swing';
+        chrome.bookmarks.getChildren(folderId + '', (children) => {
+            let oldListOffset = -300;
+            const animationDuration = 500;
+            const easingType = 'swing';
 
             // Add child bookmarks/folders
-            for (var i = 0; i < children.length; i++) {
+            for (let i = 0; i < children.length; i++) {
                 self._addBookmarkInContainer(children[i], container, 'new');
             }
 
@@ -160,12 +151,12 @@ var BookmarksModule = {
                 { left: oldListOffset },
                 animationDuration,
                 easingType,
-                function () {
+                () => {
                     locked = false;
                     $('ul:first', container).remove();
                     $('.group_back', container).remove();
 
-                    chrome.bookmarks.get(folderId + '', function (folderInfo) {
+                    chrome.bookmarks.get(folderId + '', (folderInfo) => {
                         $('.group_title', container).html(
                             formatTitle(folderInfo[0].title, 27)
                         );
@@ -173,12 +164,12 @@ var BookmarksModule = {
                         if (folderInfo[0].parentId !== '1' && folderInfo[0].id !== '2') {
                             // Add back button
                             $(container).append(
-                                '<button class="group_back ' +
-                                self._groupBackID +
-                                '"><span class="hover"></span></button>'
+                                `<button class="group_back ${self._groupBackID}">
+                                    <span class="hover"></span>
+                                </button>`
                             );
 
-                            $('.group_back.' + self._groupBackID).click(function (event) {
+                            $(`.group_back.${self._groupBackID}`).click(function (event) {
                                 if (!locked && event.which === 1) {
                                     self.updateContainerContent(
                                         container,
@@ -205,12 +196,12 @@ var BookmarksModule = {
             );
 
             // Adjust container heights
-            var containerLeft = $(container).offset().left;
-            var containerTop = $(container).offset().top;
-            var containerId = $(container).attr('id');
-            var newListHeight = $('ul.new', container).height();
-            var newHeight = originalHeight - (oldListHeight - newListHeight);
-            var heightDiff = originalHeight - newHeight;
+            const containerLeft = $(container).offset().left;
+            const containerTop = $(container).offset().top;
+            const containerId = $(container).attr('id');
+            const newListHeight = $('ul.new', container).height();
+            const newHeight = originalHeight - (oldListHeight - newListHeight);
+            const heightDiff = originalHeight - newHeight;
 
             $(container).animate({ height: newHeight }, animationDuration, easingType);
 
@@ -237,7 +228,7 @@ var BookmarksModule = {
                 .unbind('click')
                 .click(function (event) {
                     if (event.which === 1) {
-                        var folderId = $(this).data('folder-id');
+                        const folderId = $(this).data('folder-id');
                         self.updateContainerContent(
                             $(this).closest('.cont'),
                             folderId,
@@ -248,35 +239,28 @@ var BookmarksModule = {
         });
     },
 
-    _addBookmarkInContainer: function (bookmarkNode, container, type) {
-        var html = '';
+    _addBookmarkInContainer(bookmarkNode, container, type) {
+        let html = '';
 
         if (bookmarkNode.url !== undefined) {
             // It's a link
-            var title = formatTitle(bookmarkNode.title, 33);
-            html =
-                '<li data-bookmark-id="' +
-                bookmarkNode.id +
-                '" data-bookmark-index="' +
-                bookmarkNode.index +
-                '"><a href="' +
-                bookmarkNode.url +
-                '" target="' +
-                localStorage.target +
-                '" data-link-type="link">' +
-                this.getFavicon(bookmarkNode.url) +
-                title +
-                '</a></li>';
+            const title = formatTitle(bookmarkNode.title, 33);
+            html = `
+                <li data-bookmark-id="${bookmarkNode.id}" data-bookmark-index="${bookmarkNode.index}">
+                    <a href="${bookmarkNode.url}" target="_self" data-link-type="link">
+                        ${this.getFavicon(bookmarkNode.url)}${title}
+                    </a>
+                </li>`;
         } else {
             // It's a folder
-            html =
-                '<li><a data-folder-id="' +
-                bookmarkNode.id +
-                '" data-link-type="folder">' +
-                '<img class="favicon" src="img/blue_folder.png" />' +
-                '<b>' +
-                formatTitle(bookmarkNode.title, 27) +
-                '</b></a><div class="bm-arrow-r"></div></li>';
+            html = `
+                <li>
+                    <a data-folder-id="${bookmarkNode.id}" data-link-type="folder">
+                        <img class="favicon" src="img/blue_folder.png" />
+                        <b>${formatTitle(bookmarkNode.title, 27)}</b>
+                    </a>
+                    <div class="bm-arrow-r"></div>
+                </li>`;
         }
 
         if (type === 'old') {
@@ -286,19 +270,29 @@ var BookmarksModule = {
         }
     },
 
-    _createLinksAloneContainer: function () {
+    _createLinksAloneContainer() {
         this.$elem.append(
-            '<div class="cont" id="LinksAlone"><div class="group-header"><div class="group_title">Bookmarks</div></div><ul><div class="indicator"></div></ul></div>'
+            `<div class="cont" id="LinksAlone">
+                <div class="group-header">
+                    <div class="group_title">Bookmarks</div>
+                </div>
+                <ul><div class="indicator"></div></ul>
+            </div>`
         );
     },
 
-    _createOtherBookmarksContainer: function () {
+    _createOtherBookmarksContainer() {
         this.$elem.append(
-            '<div class="cont" id="OtherBookmarks"><div class="group-header"><div class="group_title">Other bookmarks</div></div><ul><div class="indicator"></div></ul></div>'
+            `<div class="cont" id="OtherBookmarks">
+                <div class="group-header">
+                    <div class="group_title">Other bookmarks</div>
+                </div>
+                <ul><div class="indicator"></div></ul>
+            </div>`
         );
     },
 
-    applyMasonry: function (gutterSize) {
+    applyMasonry(gutterSize) {
         this.$elem.masonry({
             itemSelector: '.cont',
             isFitWidth: true,
@@ -315,13 +309,12 @@ var BookmarksModule = {
         });
     },
 
-    getFavicon: function (url) {
+    getFavicon(url) {
         const favIconUrl = `chrome-extension://${chrome.runtime.id}/_favicon/?pageUrl=${encodeURIComponent(url)}&size=32`;
-
         return `<img class="favicon" src="${favIconUrl}" />`;
     }
 };
 
-$(document).ready(function () {
+$(document).ready(() => {
     BookmarksModule.construct($('#bookmarks-module'));
 });
